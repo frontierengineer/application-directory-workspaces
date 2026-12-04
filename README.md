@@ -10,36 +10,37 @@ is published from.
 
 ## What it does
 
-A person sets the provisioner up once for each place on each worker: a
-directory that holds one directory per workspace, and a number of slots, which
-is how many workspaces can be mounted there at once.
+A person sets a workspace up on a worker by naming one directory there. The
+workspace is shared or single:
 
-- **Mount** gives the workspace the directory named from its name. A new name
-  starts empty, as a copy of the configured template, or as a copy of the
-  workspace its base names. An existing name gets its directory back as it was.
-- **Unmount** keeps the directory exactly as it is. Nothing is copied or reset.
-- **Remove** deletes the workspace's directory.
-- **Check slot** says a directory is gone only when the directory that holds it
-  can be read. When it cannot tell, it answers a failure.
-- **List slots** and **measure** report each workspace directory with its size
-  and the time of its last change. They answer within a call's wait: a
-  directory too large to measure in 10 seconds is reported with no size.
+- **Shared** (no limit on slots): every session works in that one directory at
+  once.
+- **Single** (one slot): one session works in it at a time; a second session is
+  refused until the first is released.
 
-There is no pool, so there is nothing to provision or tear down, and removing
-the provisioner leaves every workspace directory in place.
+- **Provision** answers the directory as the workspace's one slot, making the
+  directory when it is not there. It makes no copy of it and no scratch
+  directory, and never changes what the directory holds.
+- **Take** answers the slot, and fails when the directory is gone.
+- **Release** keeps the directory exactly as it is. Nothing is copied or reset.
+- **Measure** reports the directory's size and the time of its last change. It
+  answers within a call's wait: a directory too large to measure in 10 seconds
+  is reported with no size.
+
+There is nothing to tear down, so removing a workspace leaves its directory in
+place.
 
 ## Configuration
 
 | Field | Meaning |
 | --- | --- |
-| Directory | Where the workspace directories live, absolute or starting with `~/`. Default `~/Frontier workspaces`. |
-| Template | A directory every new workspace starts as a copy of. Optional. |
+| Directory | The directory sessions work in, absolute or starting with `~/`. |
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `contributions.json` | The Application as data: its provisioner, configuration fields and slots. |
+| `contributions.json` | The Application as data: its provisioner, its one configuration field and its slots. |
 | `worker.ts` | The worker bundle's registration. |
 | `src/provisioner.ts` | The provisioner's hooks. |
 | `translations.json` | Every message a person reads, by token. |

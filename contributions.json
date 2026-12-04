@@ -2,7 +2,7 @@
   "id": "github.com/frontierengineer/application-directory-workspaces",
   "title": "Directories",
   "color": "#2f9e44",
-  "description": "Gives each workspace a plain directory of its own on a worker, kept as it is between mounts.",
+  "description": "Makes a plain directory on a worker a workspace, shared by every session at once or worked in by one session at a time.",
   "worker": {
     "workspaceProvisioner": {
       "configuration": [
@@ -10,26 +10,16 @@
           "type": "text",
           "key": "directory",
           "label": "Directory",
-          "description": "The directory on this worker that holds one directory for each workspace, as an absolute path or starting with ~/.",
+          "description": "The directory on this worker sessions work in, as an absolute path or starting with ~/. It is made if it is not there, and never deleted.",
           "required": true,
-          "default": "~/Frontier workspaces",
-          "placeholder": "~/Frontier workspaces"
-        },
-        {
-          "type": "text",
-          "key": "template",
-          "label": "Template",
-          "description": "A directory whose files every new workspace starts with. Empty means a new workspace starts empty.",
-          "placeholder": "~/templates/project"
+          "placeholder": "~/projects/notes"
         }
       ],
-      "provisioning": {
-        "active": "Preparing a directory",
-        "slow": "Copying files into the new directory."
-      },
       "slots": {
-        "default": 8,
-        "note": "How many workspaces can be mounted at once. An unmounted workspace keeps its directory."
+        "default": 1,
+        "fixed": true,
+        "unlimited": true,
+        "note": "With no limit the directory is shared: every session works in it at once. Otherwise it is single: one session works in it at a time."
       }
     }
   }

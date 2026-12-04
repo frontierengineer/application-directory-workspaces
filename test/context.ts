@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { WorkspaceProvisionerContext, WorkspaceProvisionerInstance } from '../../application';
+import type { ProvisionedWorkspace, WorkspaceProvisionerContext } from '../../application';
 
 const translations = JSON.parse(readFileSync(new URL('../translations.json', import.meta.url), 'utf8')) as Record<string, Record<string, string>>;
 
@@ -19,6 +19,6 @@ export function fakeContext(): { context: WorkspaceProvisionerContext; base: str
   return { context, base };
 }
 
-export function instance(configuration: Record<string, string>): WorkspaceProvisionerInstance {
-  return { id: 'instance-1', configuration };
+export function workspace(configuration: Record<string, string>): ProvisionedWorkspace {
+  return { id: 'workspace-1', configuration };
 }
