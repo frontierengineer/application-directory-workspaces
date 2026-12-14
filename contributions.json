@@ -2,24 +2,14 @@
   "id": "github.com/frontierengineer/application-directory-workspaces",
   "title": "Directories",
   "color": "#2f9e44",
-  "description": "Makes a plain directory on a worker a workspace, shared by every session at once or worked in by one session at a time.",
+  "description": "Lets sessions work in any directory on a worker, one session at a time or every session at once.",
   "worker": {
     "workspaceProvisioner": {
-      "configuration": [
-        {
-          "type": "text",
-          "key": "directory",
-          "label": "Directory",
-          "description": "The directory on this worker sessions work in, as an absolute path or starting with ~/. It is made if it is not there, and never deleted.",
-          "required": true,
-          "placeholder": "~/projects/notes"
-        }
-      ],
       "slots": {
         "default": 1,
         "fixed": true,
         "unlimited": true,
-        "note": "With no limit the directory is shared: every session works in it at once. Otherwise it is single: one session works in it at a time."
+        "note": "Every session works in the directory itself, not in a copy of it."
       }
     }
   }

@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs';
-import { lstat, mkdir, readdir, stat } from 'node:fs/promises';
+import { lstat, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import type {
+  DirectoryAssessment,
   Failure,
   ProvisionedSlots,
   ProvisionedWorkspace,
@@ -21,17 +22,22 @@ import { failure, text } from './text.ts';
 
 type Answer<T> = T | Failure | Unavailable;
 
-export function expandHome(path: string): string {
-  if (path === '~') return homedir();
-  if (path.startsWith('~/')) return join(homedir(), path.slice(2));
-  return path;
+// The workspace's directory: empty when it names none, and null on a Frontier
+// older than workspaces' directories where its configuration has none either.
+// Such a Frontier hands no directory, and keeps it where this Application once
+// declared a field for it.
+export function directoryOf(workspace: ProvisionedWorkspace): string | null {
+  const { directory, configuration } = workspace as { directory?: string; configuration: ProvisionedWorkspace['configuration'] };
+  if (directory !== undefined) return directory;
+  const kept = configuration['directory'];
+  const path = typeof kept === 'string' ? kept.trim() : '';
+  if (path === '') return null;
+  return resolve(path === '~' || path.startsWith('~/') ? join(homedir(), path.slice(1)) : path);
 }
 
-export function directoryOf(workspace: ProvisionedWorkspace): string | null {
-  const raw = workspace.configuration['directory'];
-  const value = typeof raw === 'string' ? raw.trim() : '';
-  return value === '' ? null : resolve(expandHome(value));
-}
+// Any directory will do, so one made for a kind of directory, such as a git
+// repository, is offered ahead of this.
+const confidence = 0.5;
 
 // measure() answers within a call's wait, so a directory too large to
 // measure in this long is reported with no size.
@@ -94,19 +100,15 @@ export function createDirectoryProvisioner(context: WorkspaceProvisionerContext)
 
   const slotAt = (directory: string): Slot => ({ slotDirectory: directory, display: [{ label: t('display.directory'), value: directory }] });
 
+  async function assess(): Promise<Answer<DirectoryAssessment>> {
+    return { confidence, reason: t('assessed.reason') };
+  }
+
   async function provision(input: ProvisionerProvisionInput): Promise<Answer<ProvisionedSlots>> {
     const directory = directoryOf(input.workspace);
-    if (directory === null) return failure(t('error.directory_required'), false, 'directory');
-    try {
-      if (existsSync(directory)) {
-        if (!(await stat(directory)).isDirectory()) return failure(t('error.not_directory', { directory }), false, 'directory');
-      } else {
-        await mkdir(directory, { recursive: true });
-      }
-    } catch (error) {
-      return failure(t('error.provision_failed', { directory, reason: error instanceof Error ? error.message : String(error) }), true);
-    }
-    return { slots: [slotAt(directory)] };
+    if (directory === null) return failure(t('error.older_frontier'), false);
+    if (directory === '') return failure(t('error.no_directory'), false);
+    return existsSync(directory) ? { slots: [slotAt(directory)] } : failure(t('error.gone', { directory }), false);
   }
 
   async function take(input: ProvisionerTakeInput): Promise<Answer<Slot>> {
@@ -130,5 +132,5 @@ export function createDirectoryProvisioner(context: WorkspaceProvisionerContext)
     return measured;
   }
 
-  return { provision, take, release, measure };
+  return { assess, provision, take, release, measure };
 }

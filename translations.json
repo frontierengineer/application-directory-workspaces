@@ -1,9 +1,9 @@
 {
   "en": {
-    "error.directory_required": "Set the directory this workspace is.",
-    "error.not_directory": "{directory} is a file, not a directory. Set the directory to a folder on this worker.",
-    "error.provision_failed": "Preparing the directory {directory} did not finish: {reason}. Try again.",
-    "error.gone": "The directory {directory} is no longer on this worker. Set the workspace up again where its directory is.",
+    "assessed.reason": "Works in the directory itself",
+    "error.no_directory": "This workspace has no directory. Remove it, then set it up again on the directory it was for.",
+    "error.older_frontier": "This Frontier is older than this Application, which is told the workspace's directory. Update Frontier, then set the workspace up.",
+    "error.gone": "The directory {directory} is not on this worker. Put it back, or remove this workspace and set it up again.",
     "display.directory": "Directory"
   }
 }

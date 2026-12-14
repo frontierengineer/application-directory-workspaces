@@ -1,7 +1,7 @@
 # Directories
 
-A Frontier Workspace Provisioner that gives each workspace a plain directory of
-its own on a worker. It is one of Frontier's Initial Applications, written
+A Frontier Workspace Provisioner that lets sessions work in any directory on a
+worker. It is one of Frontier's Initial Applications, written
 against Frontier's Application Interface (`interfaces/application.d.ts`) like
 any other Application.
 
@@ -10,17 +10,17 @@ is published from.
 
 ## What it does
 
-A person sets a workspace up on a worker by naming one directory there. The
-workspace is shared or single:
+A person chooses a directory on a worker, and whether sessions share it:
 
-- **Shared** (no limit on slots): every session works in that one directory at
-  once.
-- **Single** (one slot): one session works in it at a time; a second session is
-  refused until the first is released.
+- **One at a time**: one session works in it, and a second is refused until the
+  first is released.
+- **No limit**: every session works in it at once.
 
-- **Provision** answers the directory as the workspace's one slot, making the
-  directory when it is not there. It makes no copy of it and no scratch
-  directory, and never changes what the directory holds.
+- **Assess** answers 0.5 for every directory, so a provisioner made for what a
+  directory holds, such as a git repository, is offered ahead of it.
+- **Provision** answers the directory as the workspace's one slot. It makes no
+  copy of it, never makes it where it is not there, and never changes what it
+  holds.
 - **Take** answers the slot, and fails when the directory is gone.
 - **Release** keeps the directory exactly as it is. Nothing is copied or reset.
 - **Measure** reports the directory's size and the time of its last change. It
@@ -30,17 +30,11 @@ workspace is shared or single:
 There is nothing to tear down, so removing a workspace leaves its directory in
 place.
 
-## Configuration
-
-| Field | Meaning |
-| --- | --- |
-| Directory | The directory sessions work in, absolute or starting with `~/`. |
-
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `contributions.json` | The Application as data: its provisioner, its one configuration field and its slots. |
+| `contributions.json` | The Application as data: its provisioner and its slots. |
 | `worker.ts` | The worker bundle's registration. |
 | `src/provisioner.ts` | The provisioner's hooks. |
 | `translations.json` | Every message a person reads, by token. |

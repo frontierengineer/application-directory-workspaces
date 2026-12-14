@@ -19,6 +19,6 @@ export function fakeContext(): { context: WorkspaceProvisionerContext; base: str
   return { context, base };
 }
 
-export function workspace(configuration: Record<string, string>): ProvisionedWorkspace {
-  return { id: 'workspace-1', configuration };
+export function workspace(directory: string): ProvisionedWorkspace {
+  return { id: 'workspace-1', directory, configuration: {} };
 }
