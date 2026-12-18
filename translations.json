@@ -1,9 +1,0 @@
-{
-  "en": {
-    "assessed.reason": "Works in the directory itself",
-    "error.no_directory": "This workspace has no directory. Remove it, then set it up again on the directory it was for.",
-    "error.older_frontier": "This Frontier is older than this Application, which is told the workspace's directory. Update Frontier, then set the workspace up.",
-    "error.gone": "The directory {directory} is not on this worker. Put it back, or remove this workspace and set it up again.",
-    "display.directory": "Directory"
-  }
-}
